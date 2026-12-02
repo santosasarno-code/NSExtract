@@ -35,10 +35,6 @@ format spec: `SPEC.md` of the nup project, https://github.com/a55uka/nup). No ke
 - XCI support is untested
 - Tested on one base-game NSP with a common ticket (hash tree verified)
 
-## legacy_nstool/
-The old nstool-based scripts (PowerShell + `nstool.exe`), kept only as a backup. They need ~2x temp space and
-can extract update NSPs when given the base NCA.
-
 ## Base + update merge (NSP/XCI)
 
 Select the base game as the main file and the update NSP in **Update file (optional)**.
