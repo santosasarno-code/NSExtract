@@ -1,0 +1,2 @@
+cryptography>=41
+zstandard>=0.22

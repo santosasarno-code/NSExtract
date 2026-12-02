@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+# never commit keys or game data
+prod.keys
+title.keys
+*.keys
+*.nsp
+*.xci
+*.nca
+*.nup
+*.nsz
+*.xcz
+*.tik
+# local output / config
+out/
+output/
+.nsextract_gui.json
+.dlcextract_gui.json
