@@ -3,10 +3,13 @@
 Extract **RomFS** and **ExeFS** from Nintendo Switch `.nsp`, `.xci`, `.nca` (or a folder of NCAs) and from `.nup` packages.
 
 ## Setup
-1. Install Python 3.8+ from python.org (tkinter is included).
-2. Double-click `NSExtract_PY.bat` - it installs `cryptography` and `zstandard` on first run
-   (or run `python -m pip install cryptography zstandard` yourself).
-3. Select your own `prod.keys` in the app.
+1. Install Python 3.8+ (tkinter is included on Windows).
+2. Double-click `NSExtract.bat` (installs `cryptography` and `zstandard` on first run), or:
+   ```
+   python -m pip install -r requirements.txt
+   python nsextract_gui.py
+   ```
+3. Pick your `prod.keys`, the game file(s) and an output folder, then **Start extraction**.
 
 ## Features
 - RomFS + ExeFS, RomFS only, or ExeFS only
