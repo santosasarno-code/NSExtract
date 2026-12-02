@@ -579,65 +579,15 @@ class NativeExtractor:
                 tickets[bytes(rid)] = (enc, tt)
         return tickets
 
-    def _programs(self, entries, keys, tickets, ctype=0):
+    def _programs(self, entries, keys, tickets):
         progs = []
         for name, path, base, size in entries:
             if name.lower().endswith(".nca") and not name.lower().endswith(".cnmt.nca"):
                 self._chk()
                 nca = NCA(path, base, size, name, keys, tickets)
-                if nca.content_type == ctype:
+                if nca.is_program:
                     progs.append(nca)
         return progs
-
-    def _extract_dlc(self, data_ncas, out_dir, mode):
-        """DLC / add-on package: Data NCAs hold RomFS only. Output: <out>/dlc/<DLC title ID>/..."""
-        if mode == "exefs":
-            raise NativeError("This package is DLC (add-on content): it has a RomFS but no ExeFS. "
-                              "Choose 'RomFS only' or 'RomFS + ExeFS'.")
-        jobs = []
-        for nca in data_ncas:
-            nca.content_key()
-            self.log(f"DLC ({'Public' if nca.content_type == 5 else ''}Data NCA): {nca.name}  (title {nca.title_id:016x}, key gen {nca.key_gen})")
-            with open(nca.path, "rb") as fh:
-                for sec in nca.sections:
-                    if sec.fs_type != 0:
-                        continue
-                    nca.check_supported(sec)
-                    b, files, dirs = nca.romfs_files(fh, sec)
-                    jobs.append((nca, sec, b, files, dirs, out_dir / "dlc" / f"{nca.title_id:016x}"))
-        if not jobs:
-            raise NativeError("The DLC package has no RomFS section to extract.")
-        self._done = 0
-        self._total = sum(f[2] for j in jobs for f in j[3]) or 1
-        created = []
-        for nca, sec, b, files, dirs, target in jobs:
-            self.stage(f"Extracting DLC {nca.title_id:016x} ({len(files)} files) ...")
-            self._write_files(nca, sec, b, files, dirs, target)
-            if target not in created:
-                created.append(target)
-            self.log(f"  -> {target}  ({len(files)} files, {fmt_size(sum(f[2] for f in files))})")
-        if self.verify:
-            for nca in dict.fromkeys(j[0] for j in jobs):
-                self.stage(f"Verifying NCA ID of {nca.name} ...")
-                status, calc = nca.verify_nca_id(self._chk)
-                if status == "mismatch":
-                    raise NativeError(f"VERIFICATION FAILED: NCA ID mismatch for {nca.name} (SHA-256 starts with "
-                                      f"{calc}). The NCA is corrupt, truncated or modified.")
-                self.log(f"  verified NCA ID: {calc}" if status == "ok" else
-                         f"  NCA ID check skipped (file name is not an NCA ID; SHA-256 prefix {calc})")
-            for nca, sec, b, files, dirs, target in jobs:
-                self.stage("Verifying output against the file table ...")
-                bad = self.check_output("romfs", nca, sec, files, target)
-                if bad:
-                    raise NativeError(f"VERIFICATION FAILED (DLC output): {len(bad)} problem(s), e.g. {bad[0]}")
-                self.stage("Verifying hash tree ...")
-                with open(nca.path, "rb") as fh:
-                    bad = nca.verify_section(fh, sec, True, self._chk)
-                if bad:
-                    raise NativeError(f"VERIFICATION FAILED (DLC RomFS): {len(bad)} bad block(s), e.g. {bad[:3]}")
-                self.log(f"  verified DLC {nca.title_id:016x}: {len(files)} files match the table, hash tree OK")
-        self.progress(1.0, "")
-        return created
 
     def extract(self, src, out_dir, mode="both", update=None):
         out_dir = Path(out_dir)
@@ -669,14 +619,7 @@ class NativeExtractor:
         self.stage("Looking for Program NCA ...")
         programs = self._programs(entries, keys, tickets)
         if not programs:
-            data = (self._programs(entries, keys, tickets, ctype=5)       # PublicData = eShop DLC
-                    + self._programs(entries, keys, tickets, ctype=4))   # Data
-            if data:
-                if update:
-                    raise NativeError("An update cannot be merged into a DLC package (leave the update field empty).")
-                self.log("No Program NCA - this looks like a DLC / add-on package.")
-                return self._extract_dlc(data, out_dir, mode)
-            raise NativeError("No Program NCA or DLC (Data NCA) found - wrong keys or unsupported package.")
+            raise NativeError("No Program NCA found (DLC / code-less package, or wrong keys).")
         upd_programs = self._programs(upd_entries, keys, tickets) if update else []
         if update and not upd_programs:
             raise NativeError("The update file contains no Program NCA (is it really an update NSP?).")

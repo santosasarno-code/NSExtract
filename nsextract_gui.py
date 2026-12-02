@@ -3,7 +3,7 @@
 
 Native engine (see nsnative.py): no temp files, multi-core, optional SHA-256 verification.
 Requires Python 3.8+ and:  python -m pip install cryptography
-Run:  python nsextract_gui.py   (or double-click NSExtract.bat)
+Run:  python nsextract_gui.py   (or double-click NSExtract_PY.bat)
 """
 import json
 import os
@@ -111,8 +111,8 @@ def main():
                              "\n\nInstall it with:\n    python -m pip install cryptography\nthen start the app again.")
         return
     root.title(f"{APP_NAME} - RomFS / ExeFS extractor")
-    root.geometry("820x620")
-    root.minsize(720, 560)
+    root.geometry("820x780")
+    root.minsize(720, 720)
 
     cfg = load_config()
 
@@ -340,17 +340,24 @@ def main():
 
     # ---------------------------------------------------------------- layout
     row(0, "Game file (.nsp / .xci / .nca / .nup) - multiple files allowed:", v_files, "Browse...", pick_files)
-    lbl_usize = ttk.Label(frm)   # update merging was removed from the GUI (never shown)
     lbl_sizes = ttk.Label(frm, textvariable=v_sizes, style="Info.TLabel", justify="left")
     lbl_sizes.grid(row=2, column=0, columnspan=3, sticky="w", pady=(2, 0))
+    row(3, "Update file (optional): output = base + update (ExeFS from update, RomFS patched):",
+        v_update, "Browse...", pick_update)
+    lbl_usize = ttk.Label(frm, textvariable=v_usize, style="Info.TLabel", justify="left")
+    lbl_usize.grid(row=5, column=0, columnspan=3, sticky="w")
     row(6, "Output folder:", v_out, "Browse...", pick_out)
     ttk.Checkbutton(frm, text="Create a subfolder named after each game (recommended when extracting several games)",
                     variable=v_sub).grid(row=8, column=0, columnspan=3, sticky="w", pady=(4, 0))
     lbl_space = ttk.Label(frm, textvariable=v_space, style="Muted.TLabel", justify="left")
     lbl_space.grid(row=9, column=0, columnspan=3, sticky="w", pady=(2, 0))
 
-    ttk.Checkbutton(frm, text="Verify after extraction (slower): NCA ID + hash trees  |  NUP UUID", variable=v_verify).grid(
-        row=10, column=0, columnspan=3, sticky="w", pady=(6, 0))
+    gb = ttk.LabelFrame(frm, text="Extraction options", padding=8)
+    gb.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(8, 0))
+    for i, (txt, val) in enumerate([("RomFS + ExeFS", "both"), ("RomFS only", "romfs"), ("ExeFS only", "exefs")]):
+        ttk.Radiobutton(gb, text=txt, value=val, variable=v_mode).grid(row=0, column=i, padx=14, sticky="w")
+    ttk.Checkbutton(gb, text="Verify after extraction (slower): NCA ID + hash trees  |  NUP UUID", variable=v_verify).grid(
+        row=1, column=0, columnspan=3, padx=14, sticky="w", pady=(6, 0))
 
     row(11, "prod.keys (not needed for .nup):", v_keys, "Browse...", pick_keys, False)
 
