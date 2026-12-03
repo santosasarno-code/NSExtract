@@ -3,7 +3,7 @@
 
 Native engine (see nsnative.py): no temp files, multi-core, optional SHA-256 verification.
 Requires Python 3.8+ and:  python -m pip install cryptography
-Run:  python nsextract_gui.py   (or double-click NSExtract_PY.bat)
+Run:  python nsextract_gui.py   (or double-click NSExtract.bat)
 """
 import json
 import os
@@ -111,8 +111,8 @@ def main():
                              "\n\nInstall it with:\n    python -m pip install cryptography\nthen start the app again.")
         return
     root.title(f"{APP_NAME} - RomFS / ExeFS extractor")
-    root.geometry("820x780")
-    root.minsize(720, 720)
+    root.geometry("820x700")
+    root.minsize(720, 640)
 
     cfg = load_config()
 
@@ -352,12 +352,8 @@ def main():
     lbl_space = ttk.Label(frm, textvariable=v_space, style="Muted.TLabel", justify="left")
     lbl_space.grid(row=9, column=0, columnspan=3, sticky="w", pady=(2, 0))
 
-    gb = ttk.LabelFrame(frm, text="Extraction options", padding=8)
-    gb.grid(row=10, column=0, columnspan=3, sticky="ew", pady=(8, 0))
-    for i, (txt, val) in enumerate([("RomFS + ExeFS", "both"), ("RomFS only", "romfs"), ("ExeFS only", "exefs")]):
-        ttk.Radiobutton(gb, text=txt, value=val, variable=v_mode).grid(row=0, column=i, padx=14, sticky="w")
-    ttk.Checkbutton(gb, text="Verify after extraction (slower): NCA ID + hash trees  |  NUP UUID", variable=v_verify).grid(
-        row=1, column=0, columnspan=3, padx=14, sticky="w", pady=(6, 0))
+    ttk.Checkbutton(frm, text="Verify after extraction (slower): NCA ID + hash trees  |  NUP UUID", variable=v_verify).grid(
+        row=10, column=0, columnspan=3, sticky="w", pady=(6, 0))
 
     row(11, "prod.keys (not needed for .nup):", v_keys, "Browse...", pick_keys, False)
 
